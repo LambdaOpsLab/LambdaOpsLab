@@ -1,16 +1,35 @@
-## Hi there 👋
+# LambdaOpsLab
 
-<!--
-**LambdaOpsLab/LambdaOpsLab** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Building practical AI automation systems, Agent Ops workflows, and safety-first tooling.
 
-Here are some ideas to get you started:
+I am currently transitioning into technology through hands-on projects focused on:
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+- AI Operations
+- Mobile automation
+- Agent safety layers
+- Digital operations
+- Career intelligence systems
+- Human-in-the-loop automation
+
+## Current Focus
+
+- WhatsApp Automation Ops + Safety Layer
+- Mobile Mission Control
+- Lambda Career Radar
+- Portfolio projects for AI-assisted operations
+
+## Operating Principles
+
+- Build small, useful systems
+- Keep humans in control
+- Log important actions
+- Use HOLD modes for sensitive automation
+- Turn experiments into portfolio-ready projects
+
+## Tech Direction
+
+Python · FastAPI · SQLite · Android Automation · Shizuku · UIAutomator · GitHub · Agent Ops · AI Workflows
+
+---
+
+This profile is my public lab for learning, building, documenting, and shipping practical automation systems.
