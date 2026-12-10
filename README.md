@@ -17,6 +17,7 @@ I am currently transitioning into technology through hands-on projects focused o
 - Mobile Mission Control
 - Lambda Career Radar
 - Portfolio projects for AI-assisted operations
+- [Sogno · Dedicated Computer](projects/sogno/README.md) (concept): a personal agent that resumes work after a restart without overriding human decisions.
 
 ## Operating Principles
 
