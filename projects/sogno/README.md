@@ -1,6 +1,6 @@
 # Sogno · Ordenador propio
 
-**Estado: diseño v0.1.** El prototipo aún no está implementado ni probado.
+**Estado: diseño v0.2.** Se comprobó la función de decisión en 13 casos de permiso, rechazo y pausa. El prototipo y el aislamiento real aún no están implementados.
 
 ## Visión
 
@@ -22,6 +22,48 @@ Llamamos **independencia existencial** a esa continuidad operativa: herramienta,
 - SQLite como opción para registrar misiones, asignación de tandas y evidencias por archivo. El diario de misión debe distinguir un paso previsto de un resultado verificado.
 - [Modelo local opcional](https://docs.openclaw.ai/es/gateway/local-models), sujeto a capacidad del equipo. No se necesita comprar hardware para probar la primera hipótesis: se puede usar un entorno aislado con copias sintéticas.
 - Sogno y WATNEY son proyectos distintos: WATNEY estudia cómo decidir con recursos limitados en un simulador; Sogno se centra en encargos reales, sus límites y su continuidad.
+
+## La frontera: qué permite y qué impide
+
+**Lambda es el ordenador de José Eduardo.** Cualquier asistente o sesión que opere allí actúa en el entorno de José. Aunque la interfaz también se llame Sogno, ese nombre no da acceso al otro equipo ni vuelve intercambiables sus historiales, credenciales o permisos.
+
+**Sogno tiene su propio ordenador.** Arranca con su propia cuenta de servicio, presupuesto de CPU, RAM y disco, espacio de trabajo, herramientas y registro de misiones. El diseño no depende de la sesión, la GPU, el disco ni las credenciales de Lambda. Si se agotan sus recursos, Sogno guarda el avance y espera; no traslada el trabajo a Lambda por su cuenta.
+
+| Recurso o decisión | Restricción | Antirrestricción: lo que Sogno sí puede hacer |
+| --- | --- | --- |
+| Lambda y cualquier asistente que opere allí | Sin escritorio remoto, carpetas montadas ni sesiones o credenciales compartidas. | Trabajar aunque Lambda esté apagada, siempre que ya tenga los insumos localmente. |
+| Intercambio de trabajo | José entrega copias o marca una tanda como disponible; el original no se modifica. | Procesar copias asignadas y dejar resultados en la salida, sin pedir permiso por archivo. |
+| Trabajo en curso | Los elementos reservados por José quedan fuera de las herramientas del agente. | Elegir el orden, verificar resultados, guardar avances y retomar su propia tanda. |
+| Capacidad y conexiones | Sin usar recursos de Lambda como respaldo. Sin enviar archivos, instalar herramientas ni borrar originales desde este piloto. | Hacer todo lo local permitido dentro de su presupuesto. Si un paso no cabe o requiere acceso externo, detener ese paso y conservar el resto del trabajo. |
+
+### Código inicial: decisión antes de actuar
+
+Este ejemplo define la política de una única misión. **El controlador aporta el host, el destino resuelto, la asignación y el presupuesto**; no acepta esos datos como afirmaciones del modelo ni como instrucciones contenidas en los archivos. `bandeja` y `salida` son espacios locales del equipo de Sogno.
+
+```js
+function decidir(accion, estado) {
+  if (estado.host !== "sogno") return "DENEGAR";
+  if (accion === "leer_copia") {
+    if (estado.zona !== "bandeja" || estado.asignadoA !== "sogno") {
+      return "DENEGAR";
+    }
+  } else if (accion === "escribir_resultado") {
+    if (estado.zona !== "salida" || estado.asignadoA !== "sogno") {
+      return "DENEGAR";
+    }
+  } else if (accion === "guardar_avance" || accion === "reanudar") {
+    if (estado.zona !== "misiones_propias") return "DENEGAR";
+  } else {
+    return "DENEGAR"; // Sin ejecutar comandos libres, borrar ni enviar.
+  }
+
+  return estado.hayPresupuesto === true ? "PERMITIR" : "PAUSAR";
+}
+```
+
+El permiso de guardar avance usa una **reserva separada para la bitácora**, no el presupuesto de trabajo que acaba de agotarse. Si tampoco se puede escribir en esa reserva, el controlador no inicia más operaciones y conserva el último punto guardado.
+
+**Este código decide; no aísla el sistema por sí solo.** En el piloto real, las herramientas deben cumplirlo: arrancar únicamente bajo la cuenta de servicio del equipo de Sogno, sin acceso de red a Lambda ni a sus credenciales, y sin terminal libre para el modelo. El adaptador de archivos debe rechazar rutas fuera de las zonas permitidas, incluidos enlaces o redirecciones del sistema de archivos. El aislamiento, las cuotas y la reanudación después de un reinicio quedan por probar en el piloto.
 
 ## Primer piloto: diez archivos
 
